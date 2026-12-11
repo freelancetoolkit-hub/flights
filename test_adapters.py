@@ -24,6 +24,29 @@ class AdapterTests(unittest.TestCase):
         self.assertFalse(result.configured)
         self.assertEqual(result.options, [])
 
+
+    def test_travelpayouts_counts_requests_and_raw_offers_without_logging_secret(self):
+        import json
+        from unittest.mock import patch
+        from source_travelpayouts import TravelpayoutsDataSource
+
+        class Response:
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+            def read(self, *args): return json.dumps({"success": True, "data": [
+                {"price": 100, "flight_number": "83", "airline": "NP"},
+                {"price": 120, "flight_number": "84", "airline": "NP"},
+            ]}).encode()
+
+        source = TravelpayoutsDataSource(token="do-not-log")
+        with patch("source_travelpayouts.urlopen", return_value=Response()) as opener:
+            result = source.search(FareQuery("CAI", "ASW", "2026-12-15", 1, "83"))
+        self.assertEqual(opener.call_count, 1)
+        self.assertTrue(result.configured)
+        self.assertEqual(len(result.options), 1)
+        self.assertEqual(source.request_count, 1)
+        self.assertEqual(source.fares_returned_count, 2)
+
     def test_failure_is_isolated(self):
         rows=read_sources(FareQuery('CAI','ASW','2026-12-20',1),[Broken(),Empty()])
         self.assertEqual([name for name,_ in rows],['broken','empty'])

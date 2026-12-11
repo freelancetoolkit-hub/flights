@@ -25,9 +25,14 @@ def display_date(iso_stamp: str) -> str:
 
 def fetch_readings() -> int:
     routes = json.loads(ROUTES.read_text(encoding="utf-8"))
-    sources = [TravelpayoutsDataSource(), NdcSource(load_from_environment)]
+    source = TravelpayoutsDataSource()
+    sources = [source, NdcSource(load_from_environment)]
     changed = 0
+    skipped_round_trip = 0
     for route in routes["routes"]:
+        if "ذهاب وعودة" in route.get("name", "") or route.get("trip_type") == "round_trip":
+            skipped_round_trip += 1
+            continue
         query = FareQuery(route["origin"], route["destination"], route["travel_date"],
                           int(route.get("passengers", 1)), route.get("flight_number", ""))
         results = read_sources(query, sources)
@@ -51,7 +56,7 @@ def fetch_readings() -> int:
             changed += 1
             break
     ROUTES.write_text(json.dumps(routes, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"fetch_readings: updated {changed}/{len(routes['routes'])} routes; NDC remains inactive until API/terms/credentials are supplied")
+    print(f"fetch_readings: updated {changed}/{len(routes['routes'])} routes; provider_requests={source.request_count}; fares_returned={source.fares_returned_count}; round_trip_routes_skipped={skipped_round_trip}; NDC remains inactive until API/terms/credentials are supplied")
     return changed
 
 

@@ -21,6 +21,8 @@ class TravelpayoutsDataSource:
     def __init__(self, token: str | None = None, timeout: int = 20):
         self.token = token if token is not None else os.getenv("TRAVELPAYOUTS_TOKEN", "")
         self.timeout = timeout
+        self.request_count = 0
+        self.fares_returned_count = 0
 
     def search(self, query: FareQuery) -> SourceResult:
         if not self.token:
@@ -44,6 +46,7 @@ class TravelpayoutsDataSource:
             headers={"X-Access-Token": self.token, "Accept": "application/json"},
             method="GET",
         )
+        self.request_count += 1
         try:
             with urlopen(request, timeout=self.timeout) as response:
                 payload = json.load(response)
@@ -51,6 +54,7 @@ class TravelpayoutsDataSource:
                 return SourceResult(True, [], "Data API returned an unsuccessful response")
             stamp = now_utc_iso()
             data = payload.get("data") or []
+            self.fares_returned_count += len(data)
             fares = []
             for item in data:
                 flight_no = str(item.get("flight_number") or "").strip().upper()
