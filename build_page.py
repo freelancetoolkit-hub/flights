@@ -47,8 +47,7 @@ def patch_card(card, route):
     card = re.sub(r'(<span>موعد السفر · ).*?(</span>)',
                   lambda m: m.group(1) + escape(travel) + m.group(2), card, count=1, flags=re.S)
     reading = route.get("reading_date") or "غير متاح"
-    card = re.sub(r'(<span>آخر قراءة · ).*?(</span>)',
-                  lambda m: m.group(1) + escape(reading) + m.group(2), card, count=1, flags=re.S)
+    card = re.sub(r'(<span class="reading-date">).*?(</span>)', lambda m: m.group(1) + "تاريخ قراءة السعر · " + escape(reading) + m.group(2), card, count=1)
     airline = route.get("airline") or "شركة الطيران غير محددة"
     flight = route.get("flight_number", "")
     card = re.sub(r'<span class="flight-info"[^>]*></span>',

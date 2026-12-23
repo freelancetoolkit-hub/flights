@@ -20,4 +20,6 @@ assert 'class="flight-info"' in page, 'flight number render hook missing'
 assert 'source_url' in intake and 'flight_number' in intake, 'intake fields missing'
 assert 'لن يُفتح تلقائيًا' in intake, 'Flyin no-auto-open notice missing'
 assert 'Source:' not in page and 'المصدر:' not in page and 'reading_source' not in page, 'source label leaked onto cards'
+assert page.count('class="reading-date"') == len(routes), 'prominent price-reading date missing from a route card'
+assert 'تاريخ قراءة السعر' in page, 'explicit price-reading label missing'
 print(f'OK: {len(routes)} routes; matching cards/cancel controls; flight-number and source_url intake; source labels absent')
