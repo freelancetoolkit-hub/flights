@@ -2,6 +2,7 @@
 from __future__ import annotations
 import json, re
 from pathlib import Path
+from render_site import today_cairo
 ROOT=Path(__file__).resolve().parent
 routes=json.loads((ROOT/'routes.json').read_text(encoding='utf-8'))['routes']
 page=(ROOT/'index.html').read_text(encoding='utf-8')
@@ -22,4 +23,6 @@ assert 'لن يُفتح تلقائيًا' in intake, 'Flyin no-auto-open notice 
 assert 'Source:' not in page and 'المصدر:' not in page and 'reading_source' not in page, 'source label leaked onto cards'
 assert page.count('class="reading-date"') == len(routes), 'prominent price-reading date missing from a route card'
 assert 'تاريخ قراءة السعر' in page, 'explicit price-reading label missing'
+expired_count = sum(1 for r in routes if r['travel_date'] < today_cairo())
+assert page.count('class="expired-badge"') == expired_count, 'past trips lack an expired marker'
 print(f'OK: {len(routes)} routes; matching cards/cancel controls; flight-number and source_url intake; source labels absent')

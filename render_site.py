@@ -28,7 +28,10 @@ def split_past(page: str, today: str) -> str:
         m = re.search(r'data-date="([^"]*)"', card)
         return m.group(1) if m else "9999-99-99"
     active = [c for c in cards if date_of(c) >= today]
-    past = [c for c in cards if date_of(c) < today]
+    def mark_expired(card):
+        badge = '<span class="expired-badge">انتهت الرحلة</span>'
+        return re.sub(r'(<div class="details">)', lambda m: m.group(1) + badge, card, count=1)
+    past = [mark_expired(c) for c in cards if date_of(c) < today]
     block = "".join(active) + "</div>"
     if past:
         block += ('<details class="past" style="margin-top:18px"><summary style="cursor:pointer;font-weight:800;'
